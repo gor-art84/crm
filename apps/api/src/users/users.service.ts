@@ -23,6 +23,7 @@ import { UpdateMyUiSettingsInput } from "./dto/update-my-ui-settings.input.js";
 import { UpdateUserInput } from "./dto/update-user.input.js";
 import { UserObject } from "./dto/user.object.js";
 import { UserHistoryEventObject } from "./dto/user-history-event.object.js";
+import { formatUserHistoryName } from "./format-user-history-name.js";
 import { filterPermissionsBeyondRole } from "./user-permissions.js";
 
 const userSelect = {
@@ -184,14 +185,9 @@ export class UsersService {
     });
 
     return events.map(({ actor, ...event }) => {
-      const actorName = [actor.lastName, actor.firstName, actor.middleName]
-        .map((part) => part?.trim())
-        .filter(Boolean)
-        .join(" ");
-
       return {
         ...event,
-        actorName: actorName || "Без имени",
+        actorName: formatUserHistoryName(actor),
       };
     });
   }

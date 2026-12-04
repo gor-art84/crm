@@ -144,3 +144,17 @@ export const RESTORE_USER = gql(`
       }
   }
 `);
+
+export const GET_USER_HISTORY_FEED = gql(`
+  query GetUserHistoryFeed {
+      userHistoryFeed {
+          id
+          type
+          createdAt
+          actorUserId
+          actorName
+          subjectUserId
+          subjectName
+      }
+  }
+`);

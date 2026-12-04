@@ -39,6 +39,7 @@ type Documents = {
     "\n  query GetUserHistory($userId: String!) {\n      userHistory(userId: $userId) {\n          id\n          type\n          createdAt\n          actorUserId\n          actorName\n      }\n  }\n": typeof types.GetUserHistoryDocument,
     "\n  mutation ArchiveUser($userId: String!) {\n      archiveUser(userId: $userId) {\n          id\n          isActive\n          archivedAt\n          __typename\n      }\n  }\n": typeof types.ArchiveUserDocument,
     "\n  mutation RestoreUser($userId: String!) {\n      restoreUser(userId: $userId) {\n          id\n          isActive\n          archivedAt\n          __typename\n      }\n  }\n": typeof types.RestoreUserDocument,
+    "\n  query GetUserHistoryFeed {\n      userHistoryFeed {\n          id\n          type\n          createdAt\n          actorUserId\n          actorName\n          subjectUserId\n          subjectName\n      }\n  }\n": typeof types.GetUserHistoryFeedDocument,
 };
 const documents: Documents = {
     "\n  query FioSuggestions($query: String!, $count: Int) {\n    fioSuggestions(query: $query, count: $count) {\n      value\n      name\n      surname\n      patronymic\n    }\n  }\n  ": types.FioSuggestionsDocument,
@@ -66,6 +67,7 @@ const documents: Documents = {
     "\n  query GetUserHistory($userId: String!) {\n      userHistory(userId: $userId) {\n          id\n          type\n          createdAt\n          actorUserId\n          actorName\n      }\n  }\n": types.GetUserHistoryDocument,
     "\n  mutation ArchiveUser($userId: String!) {\n      archiveUser(userId: $userId) {\n          id\n          isActive\n          archivedAt\n          __typename\n      }\n  }\n": types.ArchiveUserDocument,
     "\n  mutation RestoreUser($userId: String!) {\n      restoreUser(userId: $userId) {\n          id\n          isActive\n          archivedAt\n          __typename\n      }\n  }\n": types.RestoreUserDocument,
+    "\n  query GetUserHistoryFeed {\n      userHistoryFeed {\n          id\n          type\n          createdAt\n          actorUserId\n          actorName\n          subjectUserId\n          subjectName\n      }\n  }\n": types.GetUserHistoryFeedDocument,
 };
 
 /**
@@ -182,6 +184,10 @@ export function gql(source: "\n  mutation ArchiveUser($userId: String!) {\n     
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(source: "\n  mutation RestoreUser($userId: String!) {\n      restoreUser(userId: $userId) {\n          id\n          isActive\n          archivedAt\n          __typename\n      }\n  }\n"): (typeof documents)["\n  mutation RestoreUser($userId: String!) {\n      restoreUser(userId: $userId) {\n          id\n          isActive\n          archivedAt\n          __typename\n      }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(source: "\n  query GetUserHistoryFeed {\n      userHistoryFeed {\n          id\n          type\n          createdAt\n          actorUserId\n          actorName\n          subjectUserId\n          subjectName\n      }\n  }\n"): (typeof documents)["\n  query GetUserHistoryFeed {\n      userHistoryFeed {\n          id\n          type\n          createdAt\n          actorUserId\n          actorName\n          subjectUserId\n          subjectName\n      }\n  }\n"];
 
 export function gql(source: string) {
   return (documents as any)[source] ?? {};

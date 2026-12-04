@@ -211,6 +211,7 @@ type Query {
   myUserHistory: [MyUserHistoryEventObject!]!
   partyByInn(inn: String!): [PartyObject!]!
   userHistory(userId: String!): [UserHistoryEventObject!]!
+  userHistoryFeed: [UserHistoryFeedEventObject!]!
   users: [UserObject!]!
 }
 
@@ -284,6 +285,16 @@ enum UserHistoryEventType {
   ARCHIVED
   DEACTIVATED
   RESTORED
+}
+
+type UserHistoryFeedEventObject {
+  actorName: String!
+  actorUserId: String!
+  createdAt: DateTime!
+  id: String!
+  subjectName: String!
+  subjectUserId: String!
+  type: UserHistoryEventType!
 }
 
 type UserObject {

@@ -1,7 +1,6 @@
 import { Box, Button, IconButton, Stack, Tooltip, Typography } from "@mui/material";
 import dayjs from "dayjs";
-import { Archive, ArchiveRestore, X } from "lucide-react";
-import { UserHistorySection } from "@/app/(crm)/users/details/user-history-section";
+import { Archive, ArchiveRestore, HistoryIcon, X } from "lucide-react";
 import { formatFullName } from "@/shared/lib/person-name";
 import { formatRuPhoneMask } from "@/shared/lib/phone-ru";
 import { ROLE_LABELS } from "@/shared/model/roles";
@@ -21,6 +20,7 @@ type UserDetailsContentProps = {
   onDeactivate: (userId: string) => void;
   onArchive: (user: UserRow) => void;
   onRestore: (user: UserRow) => void;
+  onOpenHistory: () => void;
 };
 
 export const UserDetailsContent = ({
@@ -34,6 +34,7 @@ export const UserDetailsContent = ({
   onDeactivate,
   onArchive,
   onRestore,
+  onOpenHistory,
 }: UserDetailsContentProps) => {
   const isCurrentUser = user.id === currentUserId;
   const canChangeAccess = !isCurrentUser && user.archivedAt === null;
@@ -111,6 +112,13 @@ export const UserDetailsContent = ({
           )}
         </Stack>
       </Stack>
+      <Button
+        startIcon={<HistoryIcon size={16} aria-hidden />}
+        onClick={onOpenHistory}
+        sx={{ alignSelf: "flex-start", minHeight: { xs: 44, sm: 36 } }}
+      >
+        История доступа
+      </Button>
 
       <Stack sx={{ gap: 1.5 }}>
         <Typography variant="body2" sx={{ fontWeight: 500 }}>
@@ -139,7 +147,6 @@ export const UserDetailsContent = ({
           value={user.birthDate && dayjs(user.birthDate).format("D MMMM YYYY")}
         />
       </Stack>
-      <UserHistorySection userId={user.id} />
 
       <Stack sx={{ gap: 1, mt: "auto", borderTop: "1px solid", borderColor: "divider", pt: 1.5 }}>
         {isCurrentUser && (

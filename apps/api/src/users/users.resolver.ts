@@ -2,18 +2,26 @@ import { UnauthorizedException, UseGuards } from "@nestjs/common";
 import { Args, Context, Mutation, Parent, Query, ResolveField, Resolver } from "@nestjs/graphql";
 import { Permissions } from "../auth/decorators/permissions.decorator.js";
 import type { GqlContext } from "../auth/gql-context.js";
+import { AdministratorGuard } from "../auth/guards/administrator.guard.js";
 import { PermissionsGuard } from "../auth/guards/permissions.guard.js";
 import { SessionAuthGuard } from "../auth/guards/session-auth.guard.js";
 import { Permission } from "../generated/prisma/enums.js";
 import { CreateUserInput } from "./dto/create-user.input.js";
 import { UpdateUserInput } from "./dto/update-user.input.js";
 import { UserObject } from "./dto/user.object.js";
-import { UserHistoryEventObject } from "./dto/user-history-event.object.js";
+import {
+  UserHistoryEventObject,
+  UserHistoryFeedEventObject,
+} from "./dto/user-history-event.object.js";
+import { UserHistoryService } from "./user-history.service.js";
 import { UsersService } from "./users.service.js";
 
 @Resolver(() => UserObject)
 export class UsersResolver {
-  constructor(private readonly usersService: UsersService) {}
+  constructor(
+    private readonly usersService: UsersService,
+    private readonly userHistoryService: UserHistoryService,
+  ) {}
 
   @Query(() => [UserObject])
   @UseGuards(SessionAuthGuard, PermissionsGuard)
@@ -93,5 +101,11 @@ export class UsersResolver {
       throw new UnauthorizedException("Actor user ID is not available");
     }
     return this.usersService.restore(userId, actorUserId);
+  }
+
+  @Query(() => [UserHistoryFeedEventObject])
+  @UseGuards(SessionAuthGuard, AdministratorGuard)
+  async userHistoryFeed() {
+    return this.userHistoryService.findRecentEvents();
   }
 }
