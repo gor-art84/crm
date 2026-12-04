@@ -32,3 +32,12 @@ export class MyUserHistoryEventObject {
   @Field(() => Date)
   createdAt: Date;
 }
+
+@ObjectType()
+export class UserHistoryFeedEventObject extends UserHistoryEventObject {
+  @Field(() => String)
+  subjectUserId: string;
+
+  @Field(() => String)
+  subjectName: string;
+}

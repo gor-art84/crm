@@ -1,4 +1,11 @@
-import { GraduationCap, Handshake, House, type LucideIcon, Users } from "lucide-react";
+import {
+  ClipboardList,
+  GraduationCap,
+  Handshake,
+  House,
+  type LucideIcon,
+  Users,
+} from "lucide-react";
 import type { Role } from "@/generated/graphql";
 
 type NavItem = {
@@ -33,6 +40,13 @@ const NAV_ITEMS: NavItem[] = [
     label: "Пользователи",
     mobileLabel: "Команда",
     icon: Users,
+    roles: ["ADMINISTRATOR"],
+  },
+  {
+    href: "/activity-journal",
+    label: "Журнал действий",
+    mobileLabel: "Журнал",
+    icon: ClipboardList,
     roles: ["ADMINISTRATOR"],
   },
 ];

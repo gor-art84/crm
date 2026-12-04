@@ -17,6 +17,7 @@ import type { Theme } from "@mui/material/styles";
 import { usePathname, useSearchParams } from "next/navigation";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { UserDetailsContent } from "@/app/(crm)/users/details/user-details-content";
+import { UserHistorySection } from "@/app/(crm)/users/details/user-history-section";
 import { UserFormContent } from "@/app/(crm)/users/form/user-form-content";
 import type { UserRow } from "@/app/(crm)/users/ui/user-row";
 import { RESEND_INVITE } from "@/shared/api/graphql/invites";
@@ -49,7 +50,8 @@ type PanelState =
   | { type: "closed" }
   | { type: "create" }
   | { type: "view"; userId: string }
-  | { type: "edit"; userId: string };
+  | { type: "edit"; userId: string }
+  | { type: "history"; userId: string };
 
 const panelSurface = (theme: Theme) => ({
   backgroundColor: theme.vars.palette.background.paper,
@@ -279,12 +281,30 @@ export const UsersList = () => {
         onResendInvite={handleResendInvite}
         onActivate={handleActivate}
         onDeactivate={handleDeactivate}
+        onOpenHistory={() => setPanel({ type: "history", userId: selectedUser.id })}
       />
     );
   } else if (panel.type === "edit" && selectedUser) {
     panelContent = <UserFormContent user={selectedUser} onClose={closePanel} />;
   } else if (panel.type === "create") {
     panelContent = <UserFormContent onClose={closePanel} />;
+  } else if (panel.type === "history" && selectedUser) {
+    panelContent = (
+      <Stack sx={{ p: 3, gap: 2 }} data-user-panel-content>
+        <Button
+          onClick={() => setPanel({ type: "view", userId: selectedUser.id })}
+          sx={{ alignSelf: "flex-start" }}
+        >
+          Назад к карточке
+        </Button>
+
+        <Typography component="h2" variant="h4">
+          {formatFullName(selectedUser)}
+        </Typography>
+
+        <UserHistorySection userId={selectedUser.id} />
+      </Stack>
+    );
   }
 
   const isPanelOpen = panelContent !== null;
@@ -374,7 +394,7 @@ export const UsersList = () => {
               position: "sticky",
               top: 72,
               height: "calc(100dvh - 124px)",
-              overflowY: panel.type === "view" ? "auto" : "hidden",
+              overflowY: panel.type === "view" || panel.type === "history" ? "auto" : "hidden",
               "@media (prefers-reduced-motion: no-preference)": {
                 "& > [data-user-panel-content]": {
                   animation: "user-panel-fade-in 160ms ease-out",
