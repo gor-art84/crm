@@ -215,7 +215,7 @@ type Query {
   partyByInn(inn: String!): [PartyObject!]!
   userHistory(userId: String!): [UserHistoryEventObject!]!
   userHistoryFeed: [UserHistoryFeedEventObject!]!
-  users: [UserObject!]!
+  users(input: UsersListInput): UsersPageObject!
 }
 
 enum Role {
@@ -326,4 +326,23 @@ type UserObject {
   themeMode: UiThemeMode
   updatedAt: DateTime
   whatsapp: String
+}
+
+input UsersListInput {
+  page: Int! = 1
+  pageSize: Int! = 20
+  role: Role
+  search: String
+  status: UsersListStatus
+}
+
+enum UsersListStatus {
+  ACTIVE
+  ARCHIVED
+  INACTIVE
+}
+
+type UsersPageObject {
+  items: [UserObject!]!
+  total: Int!
 }

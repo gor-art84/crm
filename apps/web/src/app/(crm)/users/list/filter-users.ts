@@ -1,5 +1,4 @@
-import type { GetUsersQuery, Role } from "@/generated/graphql";
-import { formatFullName } from "@/shared/lib/person-name";
+import type { Role } from "@/generated/graphql";
 import { ROLE_LABELS } from "@/shared/model/roles";
 
 export type UsersFiltersType = {
@@ -27,38 +26,4 @@ export const usersFiltersToSearchParams = (filters: UsersFiltersType): URLSearch
   if (filters.role) params.set("role", filters.role);
   if (filters.status) params.set("status", filters.status);
   return params;
-};
-
-export const filterUsers = (
-  users: GetUsersQuery["users"],
-  filters: UsersFiltersType,
-): GetUsersQuery["users"] => {
-  const needle = filters.q.trim().toLowerCase();
-
-  return users.filter((user) => {
-    const isArchived = user.archivedAt !== null;
-    if (needle) {
-      const name = formatFullName(user).toLowerCase();
-      const email = user.email.toLowerCase();
-      if (!name.includes(needle) && !email.includes(needle)) {
-        return false;
-      }
-    }
-
-    if (filters.role && user.role !== filters.role) {
-      return false;
-    }
-
-    if (filters.status === "active" && !user.isActive) {
-      return false;
-    }
-    if (filters.status === "inactive" && user.isActive) {
-      return false;
-    }
-    if (filters.status === "archived") {
-      return isArchived;
-    }
-
-    return !isArchived;
-  });
 };

@@ -1,24 +1,27 @@
 import { gql } from "@/generated";
 
 export const GET_USERS = gql(`
-  query GetUsers {
-    users {
-      id
-      email
-      firstName
-      middleName
-      lastName
-      phone
-      avatarUrl
-      role
-      birthDate
-      jobTitle
-      telegram
-      whatsapp
-      maxAccount
-      isActive
-        archivedAt
-      inviteStatus
+  query GetUsers($input: UsersListInput) {
+    users(input: $input) {
+      items {
+          id
+          email
+          firstName
+          middleName
+          lastName
+          phone
+          avatarUrl
+          role
+          birthDate
+          jobTitle
+          telegram
+          whatsapp
+          maxAccount
+          isActive
+          archivedAt
+          inviteStatus
+      }
+        total
     }
   }
 `);

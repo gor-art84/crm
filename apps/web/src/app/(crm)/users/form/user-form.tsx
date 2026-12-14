@@ -141,7 +141,7 @@ export const UserForm = ({ user, onClose }: UserFormProps) => {
               maxAccount: values.maxAccount.trim() || null,
             },
           },
-          refetchQueries: [{ query: GET_USERS }],
+          refetchQueries: [GET_USERS],
         });
         onClose();
       } catch {
@@ -165,7 +165,7 @@ export const UserForm = ({ user, onClose }: UserFormProps) => {
               maxAccount: values.maxAccount.trim() || undefined,
             },
           },
-          refetchQueries: [{ query: GET_USERS }],
+          refetchQueries: [GET_USERS],
         });
         onClose();
       } catch {
