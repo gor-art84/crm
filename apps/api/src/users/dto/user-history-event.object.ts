@@ -56,3 +56,12 @@ export class UserHistoryFeedEventObject extends UserHistoryEventObject {
   @Field(() => String)
   subjectName: string;
 }
+
+@ObjectType()
+export class UserHistoryFeedPageObject {
+  @Field(() => [UserHistoryFeedEventObject])
+  items: UserHistoryFeedEventObject[];
+
+  @Field(() => String, { nullable: true })
+  nextCursor: string | null;
+}
