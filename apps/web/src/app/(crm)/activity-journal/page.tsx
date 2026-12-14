@@ -6,6 +6,7 @@ import dayjs from "dayjs";
 import type { ReactNode } from "react";
 import { EVENT_LABELS } from "@/app/(crm)/users/details/user-history-section";
 import { GET_USER_HISTORY_FEED } from "@/shared/api/graphql/users";
+import { ROLE_LABELS } from "@/shared/model/roles";
 
 const journalGrid = {
   gridTemplateColumns: {
@@ -81,9 +82,17 @@ export default function ActivityJournalPage() {
                 },
               }}
             >
-              <Typography variant="body2" sx={{ fontWeight: 600 }}>
-                {EVENT_LABELS[event.type]}
-              </Typography>
+              <Stack sx={{ gap: 0.25 }}>
+                <Typography variant="body2" sx={{ fontWeight: 600 }}>
+                  {EVENT_LABELS[event.type]}
+                </Typography>
+
+                {event.previousRole && event.newRole && (
+                  <Typography variant="caption" color="text.secondary">
+                    {ROLE_LABELS[event.previousRole]} → {ROLE_LABELS[event.newRole]}
+                  </Typography>
+                )}
+              </Stack>
 
               <Typography variant="body2" sx={{ overflowWrap: "anywhere" }}>
                 <Typography

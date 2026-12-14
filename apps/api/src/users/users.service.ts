@@ -181,6 +181,8 @@ export class UsersService {
             middleName: true,
           },
         },
+        previousRole: true,
+        newRole: true,
       },
     });
 
@@ -318,7 +320,7 @@ export class UsersService {
     return this.toUserObject(updatedUser);
   }
 
-  async update(userId: string, input: UpdateUserInput): Promise<UserObject> {
+  async update(userId: string, input: UpdateUserInput, actorUserId: string): Promise<UserObject> {
     const user = await this.requireUser(userId);
 
     if (input.role !== undefined && input.role !== Role.ADMINISTRATOR) {
@@ -348,12 +350,23 @@ export class UsersService {
 
     const updatedUser = await this.prisma.$transaction(async (tx) => {
       const updated = await tx.user.update({
-        where: { id: userId },
+        where: input.role === undefined ? { id: userId } : { id: userId, role: user.role },
         data,
         select: userObjectSelect,
       });
 
       await this.syncPermissions(tx, userId, input, updated.role);
+      if (input.role !== undefined && user.role !== updated.role) {
+        await tx.userHistoryEvent.create({
+          data: {
+            type: UserHistoryEventType.ROLE_CHANGED,
+            subjectUserId: userId,
+            actorUserId: actorUserId,
+            previousRole: user.role,
+            newRole: updated.role,
+          },
+        });
+      }
 
       return updated;
     });
@@ -415,7 +428,7 @@ export class UsersService {
 
   async updateMyProfile(userId: string, input: UpdateMyProfileInput): Promise<UserObject> {
     const user = await this.requireActiveUser(userId);
-    return await this.update(user.id, input);
+    return await this.update(user.id, input, userId);
   }
 
   async updateMyUiSettings(userId: string, input: UpdateMyUiSettingsInput): Promise<UserObject> {

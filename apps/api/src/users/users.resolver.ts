@@ -72,8 +72,13 @@ export class UsersResolver {
   async updateUser(
     @Args("userId") userId: string,
     @Args("updateUserInput") updateUserInput: UpdateUserInput,
+    @Context() context: GqlContext,
   ) {
-    return this.usersService.update(userId, updateUserInput);
+    const actorUserId = context.req.session?.userId;
+    if (!actorUserId) {
+      throw new UnauthorizedException("Actor user ID is not available");
+    }
+    return this.usersService.update(userId, updateUserInput, actorUserId);
   }
 
   @ResolveField(() => String, { nullable: true })

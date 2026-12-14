@@ -28,7 +28,7 @@ type Documents = {
     "\n  mutation ChangePassword($input: ChangePasswordInput!) {\n    changePassword(input: $input)\n  }\n": typeof types.ChangePasswordDocument,
     "\n  mutation DeleteMyAvatar {\n    deleteMyAvatar {\n      id\n      avatarUrl\n    }\n  }\n": typeof types.DeleteMyAvatarDocument,
     "\n  mutation RevokeOtherSessions {\n    revokeOtherSessions\n  }\n": typeof types.RevokeOtherSessionsDocument,
-    "\n  query MyUserHistory {\n    myUserHistory {\n      id\n      createdAt\n      type\n    }\n  }\n": typeof types.MyUserHistoryDocument,
+    "\n  query MyUserHistory {\n    myUserHistory {\n      id\n      createdAt\n      type\n      previousRole\n      newRole\n      actorName\n    }\n  }\n": typeof types.MyUserHistoryDocument,
     "\n  query MySessions {\n      mySessions {\n      id\n      isCurrent\n      issuedAt\n      browser\n      os\n      deviceType\n      }\n  }\n": typeof types.MySessionsDocument,
     "\n  mutation RevokeSession($id: ID!) {\n      revokeSession(id: $id)\n  }\n": typeof types.RevokeSessionDocument,
     "\n  query GetUsers {\n    users {\n      id\n      email\n      firstName\n      middleName\n      lastName\n      phone\n      avatarUrl\n      role\n      birthDate\n      jobTitle\n      telegram\n      whatsapp\n      maxAccount\n      isActive\n        archivedAt\n      inviteStatus\n    }\n  }\n": typeof types.GetUsersDocument,
@@ -36,10 +36,10 @@ type Documents = {
     "\n  mutation DeactivateUser($userId: String!) {\n    deactivateUser(userId: $userId) {\n      id\n      email\n      firstName\n      middleName\n      lastName\n      phone\n      avatarUrl\n      role\n      birthDate\n      jobTitle\n      telegram\n      whatsapp\n      maxAccount\n      isActive\n      inviteStatus\n    }\n  }\n": typeof types.DeactivateUserDocument,
     "\n  mutation ActivateUser($userId: String!) {\n    activateUser(userId: $userId) {\n      id\n      email\n      firstName\n      middleName\n      lastName\n      phone\n      avatarUrl\n      role\n      birthDate\n      jobTitle\n      telegram\n      whatsapp\n      maxAccount\n      isActive\n      inviteStatus\n    }\n  }\n": typeof types.ActivateUserDocument,
     "\n  mutation UpdateUser($userId: String!, $updateUserInput: UpdateUserInput!) {\n    updateUser(userId: $userId, updateUserInput: $updateUserInput) {\n      id\n      email\n      firstName\n      middleName\n      lastName\n      phone\n      avatarUrl\n      role\n      birthDate\n      jobTitle\n      telegram\n      whatsapp\n      maxAccount\n      isActive\n      inviteStatus\n    }\n  }\n": typeof types.UpdateUserDocument,
-    "\n  query GetUserHistory($userId: String!) {\n      userHistory(userId: $userId) {\n          id\n          type\n          createdAt\n          actorUserId\n          actorName\n      }\n  }\n": typeof types.GetUserHistoryDocument,
+    "\n  query GetUserHistory($userId: String!) {\n      userHistory(userId: $userId) {\n          id\n          type\n          createdAt\n          actorUserId\n          actorName\n          previousRole\n          newRole\n      }\n  }\n": typeof types.GetUserHistoryDocument,
     "\n  mutation ArchiveUser($userId: String!) {\n      archiveUser(userId: $userId) {\n          id\n          isActive\n          archivedAt\n          __typename\n      }\n  }\n": typeof types.ArchiveUserDocument,
     "\n  mutation RestoreUser($userId: String!) {\n      restoreUser(userId: $userId) {\n          id\n          isActive\n          archivedAt\n          __typename\n      }\n  }\n": typeof types.RestoreUserDocument,
-    "\n  query GetUserHistoryFeed {\n      userHistoryFeed {\n          id\n          type\n          createdAt\n          actorUserId\n          actorName\n          subjectUserId\n          subjectName\n      }\n  }\n": typeof types.GetUserHistoryFeedDocument,
+    "\n  query GetUserHistoryFeed {\n      userHistoryFeed {\n          id\n          type\n          createdAt\n          actorUserId\n          actorName\n          subjectUserId\n          subjectName\n          previousRole\n          newRole\n      }\n  }\n": typeof types.GetUserHistoryFeedDocument,
 };
 const documents: Documents = {
     "\n  query FioSuggestions($query: String!, $count: Int) {\n    fioSuggestions(query: $query, count: $count) {\n      value\n      name\n      surname\n      patronymic\n    }\n  }\n  ": types.FioSuggestionsDocument,
@@ -56,7 +56,7 @@ const documents: Documents = {
     "\n  mutation ChangePassword($input: ChangePasswordInput!) {\n    changePassword(input: $input)\n  }\n": types.ChangePasswordDocument,
     "\n  mutation DeleteMyAvatar {\n    deleteMyAvatar {\n      id\n      avatarUrl\n    }\n  }\n": types.DeleteMyAvatarDocument,
     "\n  mutation RevokeOtherSessions {\n    revokeOtherSessions\n  }\n": types.RevokeOtherSessionsDocument,
-    "\n  query MyUserHistory {\n    myUserHistory {\n      id\n      createdAt\n      type\n    }\n  }\n": types.MyUserHistoryDocument,
+    "\n  query MyUserHistory {\n    myUserHistory {\n      id\n      createdAt\n      type\n      previousRole\n      newRole\n      actorName\n    }\n  }\n": types.MyUserHistoryDocument,
     "\n  query MySessions {\n      mySessions {\n      id\n      isCurrent\n      issuedAt\n      browser\n      os\n      deviceType\n      }\n  }\n": types.MySessionsDocument,
     "\n  mutation RevokeSession($id: ID!) {\n      revokeSession(id: $id)\n  }\n": types.RevokeSessionDocument,
     "\n  query GetUsers {\n    users {\n      id\n      email\n      firstName\n      middleName\n      lastName\n      phone\n      avatarUrl\n      role\n      birthDate\n      jobTitle\n      telegram\n      whatsapp\n      maxAccount\n      isActive\n        archivedAt\n      inviteStatus\n    }\n  }\n": types.GetUsersDocument,
@@ -64,10 +64,10 @@ const documents: Documents = {
     "\n  mutation DeactivateUser($userId: String!) {\n    deactivateUser(userId: $userId) {\n      id\n      email\n      firstName\n      middleName\n      lastName\n      phone\n      avatarUrl\n      role\n      birthDate\n      jobTitle\n      telegram\n      whatsapp\n      maxAccount\n      isActive\n      inviteStatus\n    }\n  }\n": types.DeactivateUserDocument,
     "\n  mutation ActivateUser($userId: String!) {\n    activateUser(userId: $userId) {\n      id\n      email\n      firstName\n      middleName\n      lastName\n      phone\n      avatarUrl\n      role\n      birthDate\n      jobTitle\n      telegram\n      whatsapp\n      maxAccount\n      isActive\n      inviteStatus\n    }\n  }\n": types.ActivateUserDocument,
     "\n  mutation UpdateUser($userId: String!, $updateUserInput: UpdateUserInput!) {\n    updateUser(userId: $userId, updateUserInput: $updateUserInput) {\n      id\n      email\n      firstName\n      middleName\n      lastName\n      phone\n      avatarUrl\n      role\n      birthDate\n      jobTitle\n      telegram\n      whatsapp\n      maxAccount\n      isActive\n      inviteStatus\n    }\n  }\n": types.UpdateUserDocument,
-    "\n  query GetUserHistory($userId: String!) {\n      userHistory(userId: $userId) {\n          id\n          type\n          createdAt\n          actorUserId\n          actorName\n      }\n  }\n": types.GetUserHistoryDocument,
+    "\n  query GetUserHistory($userId: String!) {\n      userHistory(userId: $userId) {\n          id\n          type\n          createdAt\n          actorUserId\n          actorName\n          previousRole\n          newRole\n      }\n  }\n": types.GetUserHistoryDocument,
     "\n  mutation ArchiveUser($userId: String!) {\n      archiveUser(userId: $userId) {\n          id\n          isActive\n          archivedAt\n          __typename\n      }\n  }\n": types.ArchiveUserDocument,
     "\n  mutation RestoreUser($userId: String!) {\n      restoreUser(userId: $userId) {\n          id\n          isActive\n          archivedAt\n          __typename\n      }\n  }\n": types.RestoreUserDocument,
-    "\n  query GetUserHistoryFeed {\n      userHistoryFeed {\n          id\n          type\n          createdAt\n          actorUserId\n          actorName\n          subjectUserId\n          subjectName\n      }\n  }\n": types.GetUserHistoryFeedDocument,
+    "\n  query GetUserHistoryFeed {\n      userHistoryFeed {\n          id\n          type\n          createdAt\n          actorUserId\n          actorName\n          subjectUserId\n          subjectName\n          previousRole\n          newRole\n      }\n  }\n": types.GetUserHistoryFeedDocument,
 };
 
 /**
@@ -143,7 +143,7 @@ export function gql(source: "\n  mutation RevokeOtherSessions {\n    revokeOther
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function gql(source: "\n  query MyUserHistory {\n    myUserHistory {\n      id\n      createdAt\n      type\n    }\n  }\n"): (typeof documents)["\n  query MyUserHistory {\n    myUserHistory {\n      id\n      createdAt\n      type\n    }\n  }\n"];
+export function gql(source: "\n  query MyUserHistory {\n    myUserHistory {\n      id\n      createdAt\n      type\n      previousRole\n      newRole\n      actorName\n    }\n  }\n"): (typeof documents)["\n  query MyUserHistory {\n    myUserHistory {\n      id\n      createdAt\n      type\n      previousRole\n      newRole\n      actorName\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -175,7 +175,7 @@ export function gql(source: "\n  mutation UpdateUser($userId: String!, $updateUs
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function gql(source: "\n  query GetUserHistory($userId: String!) {\n      userHistory(userId: $userId) {\n          id\n          type\n          createdAt\n          actorUserId\n          actorName\n      }\n  }\n"): (typeof documents)["\n  query GetUserHistory($userId: String!) {\n      userHistory(userId: $userId) {\n          id\n          type\n          createdAt\n          actorUserId\n          actorName\n      }\n  }\n"];
+export function gql(source: "\n  query GetUserHistory($userId: String!) {\n      userHistory(userId: $userId) {\n          id\n          type\n          createdAt\n          actorUserId\n          actorName\n          previousRole\n          newRole\n      }\n  }\n"): (typeof documents)["\n  query GetUserHistory($userId: String!) {\n      userHistory(userId: $userId) {\n          id\n          type\n          createdAt\n          actorUserId\n          actorName\n          previousRole\n          newRole\n      }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -187,7 +187,7 @@ export function gql(source: "\n  mutation RestoreUser($userId: String!) {\n     
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function gql(source: "\n  query GetUserHistoryFeed {\n      userHistoryFeed {\n          id\n          type\n          createdAt\n          actorUserId\n          actorName\n          subjectUserId\n          subjectName\n      }\n  }\n"): (typeof documents)["\n  query GetUserHistoryFeed {\n      userHistoryFeed {\n          id\n          type\n          createdAt\n          actorUserId\n          actorName\n          subjectUserId\n          subjectName\n      }\n  }\n"];
+export function gql(source: "\n  query GetUserHistoryFeed {\n      userHistoryFeed {\n          id\n          type\n          createdAt\n          actorUserId\n          actorName\n          subjectUserId\n          subjectName\n          previousRole\n          newRole\n      }\n  }\n"): (typeof documents)["\n  query GetUserHistoryFeed {\n      userHistoryFeed {\n          id\n          type\n          createdAt\n          actorUserId\n          actorName\n          subjectUserId\n          subjectName\n          previousRole\n          newRole\n      }\n  }\n"];
 
 export function gql(source: string) {
   return (documents as any)[source] ?? {};
