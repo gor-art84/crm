@@ -1,5 +1,6 @@
 "use client";
 
+import type { ApolloCache } from "@apollo/client";
 import { useMutation, useQuery } from "@apollo/client/react";
 import {
   Alert,
@@ -20,6 +21,7 @@ import { type ReactNode, useEffect, useRef, useState } from "react";
 import { UserDetailsContent } from "@/app/(crm)/users/details/user-details-content";
 import { UserHistorySection } from "@/app/(crm)/users/details/user-history-section";
 import { UserFormContent } from "@/app/(crm)/users/form/user-form-content";
+import { invalidateUsersList } from "@/app/(crm)/users/list/invalidate-users-list";
 import type { UserRow } from "@/app/(crm)/users/ui/user-row";
 import { RESEND_INVITE } from "@/shared/api/graphql/invites";
 import { ME } from "@/shared/api/graphql/me";
@@ -252,6 +254,7 @@ export const UsersList = () => {
     try {
       await deactivateUser({
         variables: { userId },
+        update: invalidateUsersList,
         refetchQueries: [GET_USERS, { query: GET_USER_HISTORY, variables: { userId } }],
       });
     } catch {
@@ -266,6 +269,7 @@ export const UsersList = () => {
     try {
       await activateUser({
         variables: { userId },
+        update: invalidateUsersList,
         refetchQueries: [GET_USERS, { query: GET_USER_HISTORY, variables: { userId } }],
       });
     } catch {
@@ -306,6 +310,9 @@ export const UsersList = () => {
     const userId = userAction.user.id;
     const options = {
       variables: { userId },
+      update(cache: ApolloCache) {
+        invalidateUsersList(cache);
+      },
       refetchQueries: [GET_USERS, { query: GET_USER_HISTORY, variables: { userId } }],
     };
 
