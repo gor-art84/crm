@@ -216,12 +216,25 @@ export const UsersList = () => {
   };
 
   const items = data?.users.items ?? [];
-  const total = data?.users.total ?? 0;
-  const pageCount = Math.ceil(total / PAGE_SIZE);
+  const total = data?.users.total;
+  const pageCount = Math.ceil((total ?? 0) / PAGE_SIZE);
 
-  const filtersPending =
-    usersFiltersToSearchParams(filters).toString() !==
-    usersFiltersToSearchParams(appliedFilters).toString();
+  const appliedFiltersKey = usersFiltersToSearchParams(appliedFilters).toString();
+  const filtersPending = usersFiltersToSearchParams(filters).toString() !== appliedFiltersKey;
+
+  const [lastTotal, setLastTotal] = useState<{ filtersKey: string; total: number } | null>(null);
+
+  useEffect(() => {
+    if (loading || error || total === undefined) return;
+
+    setLastTotal({
+      filtersKey: appliedFiltersKey,
+      total,
+    });
+  }, [appliedFiltersKey, error, loading, total]);
+
+  const displayedTotal =
+    total ?? (loading && lastTotal?.filtersKey === appliedFiltersKey ? lastTotal.total : undefined);
 
   useEffect(() => {
     if (loading || error || !data || filtersPending) return;
@@ -451,7 +464,7 @@ export const UsersList = () => {
           >
             <Stack direction="row" sx={{ alignItems: "center", justifyContent: "space-between" }}>
               <Typography variant="body2" color="text.secondary">
-                {hasActiveFilters ? `Найдено: ${total}` : `Всего: ${total}`}
+                {hasActiveFilters ? "Найдено" : "Всего"}: {displayedTotal ?? "—"}
               </Typography>
               <Button
                 variant="contained"
