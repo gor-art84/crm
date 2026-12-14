@@ -18,6 +18,7 @@ import dayjs from "dayjs";
 import { Camera } from "lucide-react";
 import { type ChangeEvent, useRef, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
+import { invalidateUsersList } from "@/app/(crm)/users/list/invalidate-users-list";
 import { CREATE_USER, GET_USERS, UPDATE_USER } from "@/shared/api/graphql/users";
 import { uploadUserAvatar } from "@/shared/api/upload-user-avatar";
 import { toDateInputValue, toDayjs } from "@/shared/lib/date-ru";
@@ -141,6 +142,7 @@ export const UserForm = ({ user, onClose }: UserFormProps) => {
               maxAccount: values.maxAccount.trim() || null,
             },
           },
+          update: invalidateUsersList,
           refetchQueries: [GET_USERS],
         });
         onClose();
@@ -165,6 +167,7 @@ export const UserForm = ({ user, onClose }: UserFormProps) => {
               maxAccount: values.maxAccount.trim() || undefined,
             },
           },
+          update: invalidateUsersList,
           refetchQueries: [GET_USERS],
         });
         onClose();
