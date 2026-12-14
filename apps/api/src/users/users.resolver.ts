@@ -5,13 +5,14 @@ import type { GqlContext } from "../auth/gql-context.js";
 import { AdministratorGuard } from "../auth/guards/administrator.guard.js";
 import { PermissionsGuard } from "../auth/guards/permissions.guard.js";
 import { SessionAuthGuard } from "../auth/guards/session-auth.guard.js";
-import { Permission } from "../generated/prisma/enums.js";
+import { Permission, UserHistoryEventType } from "../generated/prisma/enums.js";
 import { CreateUserInput } from "./dto/create-user.input.js";
 import { UpdateUserInput } from "./dto/update-user.input.js";
 import { UserObject } from "./dto/user.object.js";
 import {
   UserHistoryEventObject,
   UserHistoryFeedEventObject,
+  UserHistoryFeedPageObject,
 } from "./dto/user-history-event.object.js";
 import { UsersListInput } from "./dto/users-list.input.js";
 import { UsersPageObject } from "./dto/users-page.object.js";
@@ -116,7 +117,21 @@ export class UsersResolver {
 
   @Query(() => [UserHistoryFeedEventObject])
   @UseGuards(SessionAuthGuard, AdministratorGuard)
-  async userHistoryFeed() {
-    return this.userHistoryService.findRecentEvents();
+  async userHistoryFeed(
+    @Args("type", { type: () => UserHistoryEventType, nullable: true })
+    type?: UserHistoryEventType | null,
+  ) {
+    return this.userHistoryService.findRecentEvents(type ?? undefined);
+  }
+
+  @Query(() => UserHistoryFeedPageObject)
+  @UseGuards(SessionAuthGuard, AdministratorGuard)
+  async userHistoryFeedPage(
+    @Args("type", { type: () => UserHistoryEventType, nullable: true })
+    type?: UserHistoryEventType | null,
+    @Args("after", { type: () => String, nullable: true })
+    after?: string | null,
+  ) {
+    return this.userHistoryService.findRecentEventsPage(type ?? undefined, after ?? undefined);
   }
 }

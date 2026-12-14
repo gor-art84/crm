@@ -150,18 +150,21 @@ export const RESTORE_USER = gql(`
   }
 `);
 
-export const GET_USER_HISTORY_FEED = gql(`
-  query GetUserHistoryFeed {
-      userHistoryFeed {
-          id
-          type
-          createdAt
-          actorUserId
-          actorName
-          subjectUserId
-          subjectName
-          previousRole
-          newRole
-      }
-  }
+export const GET_USER_HISTORY_FEED_PAGE = gql(`
+    query GetUserHistoryFeedPage($type: UserHistoryEventType, $after: String) {
+        userHistoryFeedPage(type: $type, after: $after) {
+            items {
+                id
+                type
+                createdAt
+                actorUserId
+                actorName
+                subjectUserId
+                subjectName
+                previousRole
+                newRole
+            }
+            nextCursor
+        }
+    }
 `);
