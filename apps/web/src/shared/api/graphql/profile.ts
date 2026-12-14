@@ -57,6 +57,9 @@ export const MY_USER_HISTORY = gql(`
       id
       createdAt
       type
+      previousRole
+      newRole
+      actorName
     }
   }
 `);

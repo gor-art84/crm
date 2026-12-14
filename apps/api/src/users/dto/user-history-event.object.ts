@@ -1,5 +1,5 @@
 import { Field, ObjectType, registerEnumType } from "@nestjs/graphql";
-import { UserHistoryEventType } from "../../generated/prisma/enums.js";
+import { Role, UserHistoryEventType } from "../../generated/prisma/enums.js";
 
 registerEnumType(UserHistoryEventType, { name: "UserHistoryEventType" });
 
@@ -19,6 +19,12 @@ export class UserHistoryEventObject {
 
   @Field(() => String)
   actorName: string;
+
+  @Field(() => Role, { nullable: true })
+  previousRole: Role | null;
+
+  @Field(() => Role, { nullable: true })
+  newRole: Role | null;
 }
 
 @ObjectType()
@@ -31,6 +37,15 @@ export class MyUserHistoryEventObject {
 
   @Field(() => Date)
   createdAt: Date;
+
+  @Field(() => Role, { nullable: true })
+  previousRole: Role | null;
+
+  @Field(() => Role, { nullable: true })
+  newRole: Role | null;
+
+  @Field(() => String, { nullable: true })
+  actorName: string | null;
 }
 
 @ObjectType()

@@ -119,6 +119,8 @@ export const GET_USER_HISTORY = gql(`
           createdAt
           actorUserId
           actorName
+          previousRole
+          newRole
       }
   }
 `);
@@ -155,6 +157,8 @@ export const GET_USER_HISTORY_FEED = gql(`
           actorName
           subjectUserId
           subjectName
+          previousRole
+          newRole
       }
   }
 `);

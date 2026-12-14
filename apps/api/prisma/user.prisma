@@ -20,6 +20,7 @@ enum UserHistoryEventType {
   DEACTIVATED
   ARCHIVED
   RESTORED
+  ROLE_CHANGED
 }
 
 enum UiThemeMode {
@@ -87,6 +88,8 @@ model UserHistoryEvent {
   subjectUserId String
   actorUserId   String
   type          UserHistoryEventType
+  previousRole  Role?
+  newRole       Role?
   createdAt     DateTime             @default(now())
 
   subject User @relation("UserHistorySubject", fields: [subjectUserId], references: [id], onDelete: Restrict)

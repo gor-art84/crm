@@ -156,8 +156,11 @@ type Mutation {
 }
 
 type MyUserHistoryEventObject {
+  actorName: String
   createdAt: DateTime!
   id: String!
+  newRole: Role
+  previousRole: Role
   type: UserHistoryEventType!
 }
 
@@ -277,6 +280,8 @@ type UserHistoryEventObject {
   actorUserId: String!
   createdAt: DateTime!
   id: String!
+  newRole: Role
+  previousRole: Role
   type: UserHistoryEventType!
 }
 
@@ -285,6 +290,7 @@ enum UserHistoryEventType {
   ARCHIVED
   DEACTIVATED
   RESTORED
+  ROLE_CHANGED
 }
 
 type UserHistoryFeedEventObject {
@@ -292,6 +298,8 @@ type UserHistoryFeedEventObject {
   actorUserId: String!
   createdAt: DateTime!
   id: String!
+  newRole: Role
+  previousRole: Role
   subjectName: String!
   subjectUserId: String!
   type: UserHistoryEventType!
