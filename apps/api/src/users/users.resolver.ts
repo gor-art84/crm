@@ -13,6 +13,8 @@ import {
   UserHistoryEventObject,
   UserHistoryFeedEventObject,
 } from "./dto/user-history-event.object.js";
+import { UsersListInput } from "./dto/users-list.input.js";
+import { UsersPageObject } from "./dto/users-page.object.js";
 import { UserHistoryService } from "./user-history.service.js";
 import { UsersService } from "./users.service.js";
 
@@ -23,11 +25,15 @@ export class UsersResolver {
     private readonly userHistoryService: UserHistoryService,
   ) {}
 
-  @Query(() => [UserObject])
+  @Query(() => UsersPageObject)
   @UseGuards(SessionAuthGuard, PermissionsGuard)
   @Permissions(Permission.USERS_READ)
-  async users() {
-    return this.usersService.findMany();
+  async users(
+    @Args("input", { type: () => UsersListInput, nullable: true })
+    input?: UsersListInput,
+  ): Promise<UsersPageObject> {
+    const options = input ?? new UsersListInput();
+    return this.usersService.findPage(options);
   }
 
   @Query(() => [UserHistoryEventObject])

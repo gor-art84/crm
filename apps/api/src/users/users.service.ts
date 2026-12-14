@@ -23,6 +23,8 @@ import { UpdateMyUiSettingsInput } from "./dto/update-my-ui-settings.input.js";
 import { UpdateUserInput } from "./dto/update-user.input.js";
 import { UserObject } from "./dto/user.object.js";
 import { UserHistoryEventObject } from "./dto/user-history-event.object.js";
+import { UsersListInput, UsersListStatus } from "./dto/users-list.input.js";
+import { UsersPageObject } from "./dto/users-page.object.js";
 import { formatUserHistoryName } from "./format-user-history-name.js";
 import { filterPermissionsBeyondRole } from "./user-permissions.js";
 
@@ -159,6 +161,63 @@ export class UsersService {
       },
     });
     return users.map((user) => this.toUserObject(user));
+  }
+
+  async findPage({
+    page,
+    pageSize,
+    role,
+    status,
+    search,
+  }: Pick<
+    UsersListInput,
+    "page" | "pageSize" | "role" | "status" | "search"
+  >): Promise<UsersPageObject> {
+    const where: Prisma.UserWhereInput = {
+      archivedAt: status === UsersListStatus.ARCHIVED ? { not: null } : null,
+    };
+    if (role) where.role = role;
+    if (status === UsersListStatus.ACTIVE || status === UsersListStatus.INACTIVE) {
+      where.isActive = status === UsersListStatus.ACTIVE;
+    }
+    const needle = search?.trim();
+    if (needle) {
+      const words = needle.split(/\s+/);
+      const contains = (value: string) => ({
+        contains: value.replace(/[\\%_]/g, "\\$&"),
+        mode: "insensitive" as const,
+      });
+      where.OR = [
+        { email: contains(needle) },
+        {
+          AND: words.map((word) => ({
+            OR: [
+              { lastName: contains(word) },
+              { firstName: contains(word) },
+              { middleName: contains(word) },
+            ],
+          })),
+        },
+      ];
+    }
+
+    const [rows, total] = await this.prisma.$transaction(
+      [
+        this.prisma.user.findMany({
+          where,
+          select: userObjectSelect,
+          orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+          skip: (page - 1) * pageSize,
+          take: pageSize,
+        }),
+        this.prisma.user.count({ where }),
+      ],
+      { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead },
+    );
+    return {
+      items: rows.map((row) => this.toUserObject(row)),
+      total,
+    };
   }
 
   async findHistory(userId: string): Promise<UserHistoryEventObject[]> {

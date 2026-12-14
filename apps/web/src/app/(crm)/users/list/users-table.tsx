@@ -13,7 +13,6 @@ import {
   Typography,
 } from "@mui/material";
 import { UserStatus } from "@/app/(crm)/users/ui/user-status";
-import type { GetUsersQuery } from "@/generated/graphql";
 import { formatFullName } from "@/shared/lib/person-name";
 import { ROLE_LABELS } from "@/shared/model/roles";
 import { UserAvatar } from "@/shared/ui/user-avatar";
@@ -21,7 +20,7 @@ import { getUserStatus } from "../model/get-user-status";
 import type { UserRow } from "../ui/user-row";
 
 type UsersTableProps = {
-  users: GetUsersQuery["users"];
+  users: UserRow[];
   onOpen: (user: UserRow) => void;
   selectedUserId?: string | null;
 };

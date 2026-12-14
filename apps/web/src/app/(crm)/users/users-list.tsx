@@ -6,6 +6,7 @@ import {
   Box,
   Button,
   Drawer,
+  Pagination,
   Paper,
   Skeleton,
   Stack,
@@ -33,7 +34,6 @@ import {
 import { formatFullName } from "@/shared/lib/person-name";
 import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
 import {
-  filterUsers,
   parseUsersFilters,
   type UsersFiltersType,
   usersFiltersToSearchParams,
@@ -43,6 +43,14 @@ import { UsersTable } from "./list/users-table";
 
 const SKELETON_ROWS = ["row-1", "row-2", "row-3", "row-4", "row-5"];
 const URL_UPDATE_DELAY_MS = 300;
+const PAGE_SIZE = 20;
+
+const API_STATUS_BY_FILTER = {
+  "": undefined,
+  active: "ACTIVE",
+  inactive: "INACTIVE",
+  archived: "ARCHIVED",
+} as const;
 
 type UserAction = { kind: "archive" | "restore"; user: UserRow };
 
@@ -68,7 +76,6 @@ const panelSurface = (theme: Theme) => ({
 });
 
 export const UsersList = () => {
-  const { data, loading, error } = useQuery(GET_USERS);
   const { data: meData } = useQuery(ME);
 
   const [deactivateUser, { error: deactivateError }] = useMutation(DEACTIVATE_USER);
@@ -76,7 +83,7 @@ export const UsersList = () => {
   const [activateUser, { error: activateError }] = useMutation(ACTIVATE_USER);
 
   const [resendInvite, { error: resendError }] = useMutation(RESEND_INVITE, {
-    refetchQueries: [{ query: GET_USERS }],
+    refetchQueries: [GET_USERS],
   });
 
   const [userAction, setUserAction] = useState<UserAction | null>(null);
@@ -97,6 +104,25 @@ export const UsersList = () => {
   const pathName = usePathname();
   const searchParams = useSearchParams();
   const urlQuery = searchParams.toString();
+
+  const appliedFilters = parseUsersFilters(new URLSearchParams(urlQuery));
+
+  const parsedPage = Number(searchParams.get("page"));
+
+  const page =
+    Number.isInteger(parsedPage) && parsedPage >= 1 && parsedPage <= 2_147_483_647 ? parsedPage : 1;
+
+  const { data, loading, error } = useQuery(GET_USERS, {
+    variables: {
+      input: {
+        page,
+        pageSize: PAGE_SIZE,
+        search: appliedFilters.q.trim() || undefined,
+        role: appliedFilters.role || undefined,
+        status: API_STATUS_BY_FILTER[appliedFilters.status],
+      },
+    },
+  });
 
   const [filters, setLocalFilters] = useState<UsersFiltersType>(() =>
     parseUsersFilters(searchParams),
@@ -174,28 +200,59 @@ export const UsersList = () => {
     }, URL_UPDATE_DELAY_MS);
   };
 
-  if (loading && !data)
-    return (
-      <Paper sx={{ p: 2 }}>
-        <Stack sx={{ gap: 1.5 }}>
-          {SKELETON_ROWS.map((row) => (
-            <Skeleton key={row} variant="rounded" height={40} />
-          ))}
-        </Stack>
-      </Paper>
-    );
+  const handlePageChange = (nextPage: number) => {
+    const params = new URLSearchParams(window.location.search);
 
-  if (error || !data) return <Alert severity="error">Не удалось загрузить пользователей</Alert>;
+    if (nextPage === 1) {
+      params.delete("page");
+    } else {
+      params.set("page", String(nextPage));
+    }
 
-  const filteredUsers = filterUsers(data.users, filters);
-  const hasActiveFilters = Boolean(filters.q.trim() || filters.role || filters.status);
+    const query = params.toString();
+    window.history.pushState(null, "", query ? `${pathName}?${query}` : pathName);
+  };
+
+  const items = data?.users.items ?? [];
+  const total = data?.users.total ?? 0;
+  const pageCount = Math.ceil(total / PAGE_SIZE);
+
+  const filtersPending =
+    usersFiltersToSearchParams(filters).toString() !==
+    usersFiltersToSearchParams(appliedFilters).toString();
+
+  useEffect(() => {
+    if (loading || error || !data || filtersPending) return;
+
+    const lastPage = Math.max(1, pageCount);
+    if (page <= lastPage) return;
+
+    const params = new URLSearchParams(window.location.search);
+
+    if (window.location.pathname !== pathName || params.toString() !== urlQuery) {
+      return;
+    }
+
+    if (lastPage === 1) {
+      params.delete("page");
+    } else {
+      params.set("page", String(lastPage));
+    }
+
+    const query = params.toString();
+    window.history.replaceState(null, "", query ? `${pathName}?${query}` : pathName);
+  }, [data, error, filtersPending, loading, page, pageCount, pathName, urlQuery]);
+
+  const hasActiveFilters = Boolean(
+    appliedFilters.q.trim() || appliedFilters.role || appliedFilters.status,
+  );
 
   const handleDeactivate = async (userId: string) => {
     setPendingUserId(userId);
     try {
       await deactivateUser({
         variables: { userId },
-        refetchQueries: [{ query: GET_USERS }, { query: GET_USER_HISTORY, variables: { userId } }],
+        refetchQueries: [GET_USERS, { query: GET_USER_HISTORY, variables: { userId } }],
       });
     } catch {
       // Ошибка отображается через состояние мутации
@@ -209,7 +266,7 @@ export const UsersList = () => {
     try {
       await activateUser({
         variables: { userId },
-        refetchQueries: [{ query: GET_USERS }, { query: GET_USER_HISTORY, variables: { userId } }],
+        refetchQueries: [GET_USERS, { query: GET_USER_HISTORY, variables: { userId } }],
       });
     } catch {
       // Ошибка отображается через состояние мутации
@@ -249,7 +306,7 @@ export const UsersList = () => {
     const userId = userAction.user.id;
     const options = {
       variables: { userId },
-      refetchQueries: [{ query: GET_USERS }, { query: GET_USER_HISTORY, variables: { userId } }],
+      refetchQueries: [GET_USERS, { query: GET_USER_HISTORY, variables: { userId } }],
     };
 
     try {
@@ -264,7 +321,7 @@ export const UsersList = () => {
   const mutationError = deactivateError ?? activateError ?? resendError;
 
   const selectedUserId = "userId" in panel ? panel.userId : null;
-  const selectedUser = data.users.find((user) => user.id === selectedUserId);
+  const selectedUser = items.find((user) => user.id === selectedUserId);
 
   let panelContent: ReactNode = null;
 
@@ -310,6 +367,50 @@ export const UsersList = () => {
   const isPanelOpen = panelContent !== null;
   const showInlinePanel = isWideScreen && isPanelOpen;
 
+  let listContent: ReactNode;
+
+  if (loading && !data) {
+    listContent = (
+      <Paper sx={{ p: 2 }}>
+        <Stack sx={{ gap: 1.5 }}>
+          {SKELETON_ROWS.map((row) => (
+            <Skeleton key={row} variant="rounded" height={40} />
+          ))}
+        </Stack>
+      </Paper>
+    );
+  } else if (error || !data) {
+    listContent = <Alert severity="error">Не удалось загрузить пользователей</Alert>;
+  } else if (items.length === 0) {
+    listContent = (
+      <Paper sx={{ p: 4, textAlign: "center" }}>
+        <Typography color="text.secondary">
+          {hasActiveFilters
+            ? "Нет пользователей, соответствующих фильтрам"
+            : "Пока нет пользователей"}
+        </Typography>
+        {hasActiveFilters && (
+          <Button
+            size="small"
+            variant="text"
+            color="inherit"
+            onClick={() => setFilters({ q: "", role: "", status: "" })}
+          >
+            Сбросить фильтры
+          </Button>
+        )}
+      </Paper>
+    );
+  } else {
+    listContent = (
+      <UsersTable
+        selectedUserId={selectedUserId}
+        users={items}
+        onOpen={(user) => setPanel({ type: "view", userId: user.id })}
+      />
+    );
+  }
+
   return (
     <>
       <Box
@@ -343,9 +444,7 @@ export const UsersList = () => {
           >
             <Stack direction="row" sx={{ alignItems: "center", justifyContent: "space-between" }}>
               <Typography variant="body2" color="text.secondary">
-                {hasActiveFilters
-                  ? `Найдено: ${filteredUsers.length} из ${data.users.length}`
-                  : `Всего: ${data.users.length}`}
+                {hasActiveFilters ? `Найдено: ${total}` : `Всего: ${total}`}
               </Typography>
               <Button
                 variant="contained"
@@ -359,29 +458,15 @@ export const UsersList = () => {
             <UsersFilters value={filters} onChange={setFilters} />
           </Box>
           {mutationError && <Alert severity="error">{mutationError.message}</Alert>}
-          {data.users.length === 0 ? (
-            <Paper sx={{ p: 4, textAlign: "center" }}>
-              <Typography color="text.secondary">Пока нет пользователей</Typography>
-            </Paper>
-          ) : data.users.length > 0 && filteredUsers.length === 0 ? (
-            <Paper sx={{ p: 4, textAlign: "center" }}>
-              <Typography color="text.secondary">
-                Нет пользователей, соответствующих фильтрам
-              </Typography>
-              <Button
-                size="small"
-                variant="text"
-                color="inherit"
-                onClick={() => setFilters({ q: "", role: "", status: "" })}
-              >
-                Сбросить фильтры
-              </Button>
-            </Paper>
-          ) : (
-            <UsersTable
-              selectedUserId={selectedUserId}
-              users={filteredUsers}
-              onOpen={(user) => setPanel({ type: "view", userId: user.id })}
+          {listContent}
+          {!error && pageCount > 1 && (
+            <Pagination
+              aria-label="Страницы пользователей"
+              count={pageCount}
+              page={page}
+              onChange={(_, nextPage) => handlePageChange(nextPage)}
+              disabled={loading || filtersPending}
+              sx={{ alignSelf: "center" }}
             />
           )}
         </Stack>
