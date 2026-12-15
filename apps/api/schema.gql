@@ -215,7 +215,8 @@ type Query {
   partyByInn(inn: String!): [PartyObject!]!
   userHistory(userId: String!): [UserHistoryEventObject!]!
   userHistoryFeed(type: UserHistoryEventType): [UserHistoryFeedEventObject!]!
-  userHistoryFeedPage(after: String, type: UserHistoryEventType): UserHistoryFeedPageObject!
+  userHistoryFeedPage(after: String, subjectUserId: String, type: UserHistoryEventType): UserHistoryFeedPageObject!
+  userHistorySubjects(input: UserHistorySubjectInput): UserHistorySubjectsPageObject!
   users(input: UsersListInput): UsersPageObject!
 }
 
@@ -309,6 +310,28 @@ type UserHistoryFeedEventObject {
 type UserHistoryFeedPageObject {
   items: [UserHistoryFeedEventObject!]!
   nextCursor: String
+}
+
+input UserHistorySubjectInput {
+  page: Int! = 1
+  pageSize: Int! = 20
+  search: String
+}
+
+type UserHistorySubjectLastEventObject {
+  createdAt: DateTime!
+  type: UserHistoryEventType!
+}
+
+type UserHistorySubjectObject {
+  id: String!
+  lastEvent: UserHistorySubjectLastEventObject
+  name: String!
+}
+
+type UserHistorySubjectsPageObject {
+  items: [UserHistorySubjectObject!]!
+  total: Int!
 }
 
 type UserObject {

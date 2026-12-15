@@ -1,8 +1,8 @@
 "use client";
 
-import { Box, Button, InputAdornment, MenuItem, TextField } from "@mui/material";
-import { Search } from "lucide-react";
+import { Box, Button, MenuItem, TextField } from "@mui/material";
 import { ROLE_LABELS } from "@/shared/model/roles";
+import { SearchField } from "@/shared/ui/search-field";
 import type { UsersFiltersType } from "./filter-users";
 
 type UsersFiltersProps = {
@@ -26,25 +26,14 @@ export const UsersFilters = ({ value, onChange }: UsersFiltersProps) => {
         alignItems: "center",
       }}
     >
-      <TextField
-        size="small"
-        placeholder="Имя или email"
-        sx={{ minWidth: 0, width: "100%", gridColumn: { xs: "1 / -1", md: "auto" } }}
-        label="Поиск"
-        value={value.q}
-        onChange={(event) => {
-          onChange({ ...value, q: event.target.value });
-        }}
-        slotProps={{
-          input: {
-            startAdornment: (
-              <InputAdornment position="start">
-                <Search size={16} strokeWidth={1.75} />
-              </InputAdornment>
-            ),
-          },
-        }}
-      />
+      <Box sx={{ minWidth: 0, gridColumn: { xs: "1 / -1", md: "auto" } }}>
+        <SearchField
+          label="Поиск"
+          placeholder="Имя или email"
+          value={value.q}
+          onChange={(q) => onChange({ ...value, q })}
+        />
+      </Box>
       <TextField
         select
         size="small"

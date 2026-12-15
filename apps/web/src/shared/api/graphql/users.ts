@@ -151,8 +151,8 @@ export const RESTORE_USER = gql(`
 `);
 
 export const GET_USER_HISTORY_FEED_PAGE = gql(`
-    query GetUserHistoryFeedPage($type: UserHistoryEventType, $after: String) {
-        userHistoryFeedPage(type: $type, after: $after) {
+    query GetUserHistoryFeedPage($type: UserHistoryEventType, $after: String, $subjectUserId: String) {
+        userHistoryFeedPage(type: $type, after: $after, subjectUserId: $subjectUserId) {
             items {
                 id
                 type
@@ -165,6 +165,22 @@ export const GET_USER_HISTORY_FEED_PAGE = gql(`
                 newRole
             }
             nextCursor
+        }
+    }
+`);
+
+export const GET_USER_HISTORY_SUBJECTS = gql(`
+    query GetUserHistorySubjects($input: UserHistorySubjectInput!) {
+        userHistorySubjects(input: $input) {
+            total
+            items {
+                id
+                name
+                lastEvent {
+                    type
+                    createdAt
+                }
+            }
         }
     }
 `);

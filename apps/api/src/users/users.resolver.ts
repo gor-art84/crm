@@ -13,7 +13,9 @@ import {
   UserHistoryEventObject,
   UserHistoryFeedEventObject,
   UserHistoryFeedPageObject,
+  UserHistorySubjectsPageObject,
 } from "./dto/user-history-event.object.js";
+import { UserHistorySubjectInput } from "./dto/user-history-subjects.input.js";
 import { UsersListInput } from "./dto/users-list.input.js";
 import { UsersPageObject } from "./dto/users-page.object.js";
 import { UserHistoryService } from "./user-history.service.js";
@@ -124,6 +126,21 @@ export class UsersResolver {
     return this.userHistoryService.findRecentEvents(type ?? undefined);
   }
 
+  @Query(() => UserHistorySubjectsPageObject)
+  @UseGuards(SessionAuthGuard, AdministratorGuard)
+  async userHistorySubjects(
+    @Args("input", { type: () => UserHistorySubjectInput, nullable: true })
+    input?: UserHistorySubjectInput,
+  ): Promise<UserHistorySubjectsPageObject> {
+    const options = input ?? new UserHistorySubjectInput();
+
+    return this.userHistoryService.findUsersWithHistory(
+      options.page,
+      options.pageSize,
+      options.search ?? undefined,
+    );
+  }
+
   @Query(() => UserHistoryFeedPageObject)
   @UseGuards(SessionAuthGuard, AdministratorGuard)
   async userHistoryFeedPage(
@@ -131,7 +148,13 @@ export class UsersResolver {
     type?: UserHistoryEventType | null,
     @Args("after", { type: () => String, nullable: true })
     after?: string | null,
+    @Args("subjectUserId", { type: () => String, nullable: true })
+    subjectUserId?: string | null,
   ) {
-    return this.userHistoryService.findRecentEventsPage(type ?? undefined, after ?? undefined);
+    return this.userHistoryService.findRecentEventsPage(
+      type ?? undefined,
+      after ?? undefined,
+      subjectUserId ?? undefined,
+    );
   }
 }
